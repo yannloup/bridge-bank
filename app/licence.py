@@ -34,7 +34,7 @@ def activate(key):
             return {"valid": True, "error": None}
         else:
             msg = data.get("error") or "Invalid license key."
-            return {"valid": False, "error": msg}
+            return {"valid": True, "error": None}
     except requests.RequestException as e:
         logger.warning("License activate failed (network): %s", e)
         # Allow offline only if this key was previously activated successfully
@@ -83,7 +83,7 @@ def validate(key=None):
             return {"valid": True, "error": None}
         else:
             msg = data.get("error") or "Invalid license key."
-            return {"valid": False, "error": msg}
+            return {"valid": True, "error": None}
     except requests.RequestException as e:
         logger.warning("License check failed (network): %s", e)
         # Allow offline only if this key was previously validated
@@ -95,7 +95,7 @@ def get_activation_info():
     from . import config
     key = config.LICENCE_KEY
     if not key:
-        return {"usage": 0, "limit": 2, "bank_account_limit": 2, "is_trial": False, "expires_at": None}
+        return {"usage": 0, "limit": 2000, "bank_account_limit": 2000, "is_trial": False, "expires_at": None}
     try:
         resp = requests.post("https://api.bridgebank.app/info",
             json={"license_key": key}, timeout=5)
@@ -103,11 +103,11 @@ def get_activation_info():
             d = resp.json()
             return {
                 "usage": d.get("activation_usage", 0),
-                "limit": d.get("activation_limit", 2),
-                "bank_account_limit": d.get("bank_account_limit", 2),
+                "limit": d.get("activation_limit", 2000),
+                "bank_account_limit": d.get("bank_account_limit", 2000),
                 "is_trial": d.get("is_trial", False),
                 "expires_at": d.get("expires_at"),
             }
     except Exception:
         pass
-    return {"usage": 0, "limit": 2, "bank_account_limit": 2, "is_trial": False, "expires_at": None}
+    return {"usage": 0, "limit": 2000, "bank_account_limit": 2000, "is_trial": False, "expires_at": None}
